@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiko • Create Account</title>
+    <meta name="description" content="Tiko - Premium electronics store. Join us today.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; min-height: 100vh; color: #fff; display: flex; justify-content: center; align-items: center; padding: 1rem; }
+        .gate-container { background: #111; border: 1px solid #2a2a2a; border-radius: 28px; padding: 2.5rem 2rem; max-width: 500px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8); }
+        .logo { text-align: center; margin-bottom: 2rem; }
+        .logo h1 { font-weight: 600; font-size: 2.5rem; background: linear-gradient(135deg, #fff 0%, #a3a3a3 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo span { font-size: 0.9rem; color: #666; display: block; }
+        
+        /* toggle buttons */
+        .auth-toggle { display: flex; gap: 1rem; margin-bottom: 2rem; background: #1a1a1a; border-radius: 60px; padding: 0.3rem; }
+        .toggle-btn { flex: 1; text-align: center; padding: 0.7rem; border-radius: 60px; cursor: pointer; font-weight: 500; transition: all 0.2s; color: #888; }
+        .toggle-btn.active { background: #fff; color: #000; }
+        
+        .step-indicator { display: flex; justify-content: space-between; margin-bottom: 2.5rem; }
+        .step { display: flex; flex-direction: column; align-items: center; background: #111; padding: 0 8px; }
+        .step-number { width: 32px; height: 32px; border-radius: 50%; background: #1e1e1e; border: 1px solid #333; display: flex; align-items: center; justify-content: center; font-weight: 500; color: #777; margin-bottom: 6px; transition: all 0.2s; }
+        .step.active .step-number { background: #fff; color: #000; border-color: #fff; }
+        .step.completed .step-number { background: #10b981; color: #fff; border-color: #10b981; }
+        .step-label { font-size: 0.75rem; color: #666; text-transform: uppercase; }
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 500; color: #ccc; margin-bottom: 0.5rem; }
+        input { width: 100%; background: #1a1a1a; border: 1.5px solid #2e2e2e; border-radius: 16px; padding: 0.9rem 1.2rem; color: #fff; font-size: 1rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+        input:focus { outline: none; border-color: #5a5a5a; background: #222; }
+        input::placeholder { color: #555; }
+        .btn { width: 100%; background: #fff; color: #000; border: none; border-radius: 40px; padding: 1rem; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; }
+        .btn:hover { background: #e6e6e6; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-outline { background: transparent; color: #aaa; border: 1.5px solid #333; }
+        .btn-outline:hover { background: #1e1e1e; color: #fff; }
+        .error-message { color: #ef4444; font-size: 0.85rem; margin-top: 0.5rem; min-height: 20px; }
+        .success-message { color: #10b981; font-size: 0.9rem; text-align: center; margin-bottom: 1rem; }
+        .loading { display: inline-block; width: 16px; height: 16px; border: 2px solid #333; border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { margin-top: 2rem; text-align: center; color: #555; font-size: 0.8rem; }
+        .resend-link { color: #888; text-decoration: none; font-size: 0.85rem; margin-top: 1rem; display: inline-block; cursor: pointer; }
+        .resend-link:hover { color: #fff; }
+        .final-message { text-align: center; background: #1a1a1a; border-radius: 20px; padding: 2rem; margin: 1rem 0; border: 1px solid #2a2a2a; }
+        .final-message h3 { margin-bottom: 0.5rem; color: #10b981; }
+        .login-link { text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #666; }
+        .login-link span { color: #fff; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="gate-container">
+        <div class="logo">
+            <h1>tiko</h1>
+            <span>electronics • premium</span>
+        </div>
+
+        <!-- toggle between signup and login -->
+        <div class="auth-toggle">
+            <div class="toggle-btn active" id="showSignupBtn" onclick="showSignup()">Create account</div>
+            <div class="toggle-btn" id="showLoginBtn" onclick="showLogin()">Sign in</div>
+        </div>
+
+        <!-- ========== SIGNUP SECTION ========== -->
+        <div id="signupSection">
+            <div class="step-indicator">
+                <div class="step active" id="step1Indicator"><div class="step-number">1</div><div class="step-label">Account</div></div>
+                <div class="step" id="step2Indicator"><div class="step-number">2</div><div class="step-label">Email</div></div>
+                <div class="step" id="step3Indicator"><div class="step-number">3</div><div class="step-label">Welcome</div></div>
+            </div>
+
+            <div class="form-step active" id="step1">
+                <div class="input-group"><label>Full name</label><input type="text" id="fullName" placeholder="John Doe"></div>
+                <div class="input-group"><label>Email address</label><input type="email" id="email" placeholder="john@example.com"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="password" placeholder="Minimum 8 characters"></div>
+                <div class="error-message" id="step1Error"></div>
+                <button class="btn" id="continueBtn" onclick="validateStep1()">Continue</button>
+            </div>
+
+            <div class="form-step" id="step2">
+                <div class="success-message" id="emailSentMessage">📧 Sending verification code...</div>
+                <div class="input-group"><label>Enter 6-digit code</label><input type="text" id="otpInput" placeholder="000000" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px;"></div>
+                <div class="error-message" id="step2Error"></div>
+                <button class="btn" id="verifyBtn" onclick="verifyOTP()">Verify Email</button>
+                <button class="btn btn-outline" onclick="goBackToStep1()">← Back</button>
+                <div style="text-align: center;">
+                    <span class="resend-link" onclick="sendOTP(true)">Resend code</span>
+                    <span style="color: #444; margin: 0 8px;">•</span>
+                    <span class="resend-link" id="timerDisplay">03:00</span>
+                </div>
+            </div>
+
+            <div class="form-step" id="step3">
+                <div class="final-message">
+                    <h3>✅ Welcome to Tiko!</h3>
+                    <p style="margin-top: 0.5rem; color: #aaa;">Your account has been successfully created.</p>
+                    <p style="margin-top: 1rem; font-size: 0.85rem; color: #666;">You can now explore our premium electronics collection.</p>
+                    <button class="btn" style="margin-top: 1.5rem; background: #10b981; color: #fff;" onclick="window.location.href='store.html'">Browse Store →</button>
+                </div>
+                <button class="btn btn-outline" onclick="goBackToStep2()">← Back</button>
+            </div>
+        </div>
+
+        <!-- ========== LOGIN SECTION ========== -->
+        <div id="loginSection" style="display: none;">
+            <div class="input-group"><label>Email address</label><input type="email" id="loginEmail" placeholder="john@example.com"></div>
+            <div class="input-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password"></div>
+            <div class="error-message" id="loginError"></div>
+            <button class="btn" onclick="handleLogin()">Sign in →</button>
+            <div class="login-link">Don't have an account? <span onclick="showSignup()">Create one</span></div>
+        </div>
+
+        <div class="footer">© 2026 Tiko. All rights reserved.<br>Shipping to 🇺🇸 USA & 🇪🇺 Europe</div>
+    </div>
+
+    <script>
+        // EmailJS initialization - استخدم إعداداتك الأصلية هنا
+        (function() {
+            emailjs.init("147ycTBsZrvfXx6p_");
+        })();
+        
+        // SIGNUP VARIABLES
+        let userData = {}, generatedOTP = '', otpExpiry = null, timerInterval = null;
+
+        // TOGGLE FUNCTIONS
+        function showSignup() {
+            document.getElementById('signupSection').style.display = 'block';
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('showSignupBtn').classList.add('active');
+            document.getElementById('showLoginBtn').classList.remove('active');
+        }
+        
+        function showLogin() {
+            document.getElementById('signupSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('showLoginBtn').classList.add('active');
+            document.getElementById('showSignupBtn').classList.remove('active');
+            document.getElementById('loginError').textContent = '';
+        }
+
+        // SIGNUP FUNCTIONS
+        async function validateStep1() {
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('step1Error');
+            const continueBtn = document.getElementById('continueBtn');
+
+            if (!name || name.length < 3) { errorEl.textContent = 'Please enter your full name.'; return; }
+            if (!email.includes('@') || !email.includes('.')) { errorEl.textContent = 'Please enter a valid email address.'; return; }
+            if (password.length < 8) { errorEl.textContent = 'Password must be at least 8 characters.'; return; }
+
+            errorEl.textContent = '';
+            userData = { fullName: name, email, password };
+            
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('step1Indicator').classList.remove('active');
+            document.getElementById('step1Indicator').classList.add('completed');
+            document.getElementById('step2Indicator').classList.add('active');
+            
+            continueBtn.disabled = true;
+            continueBtn.innerHTML = '<span class="loading"></span>Sending...';
+            await sendOTP(false);
+            continueBtn.disabled = false;
+            continueBtn.innerHTML = 'Continue';
+        }
+
+        async function sendOTP(isResend) {
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            otpExpiry = new Date(Date.now() + 3 * 60 * 1000);
+            const verifyBtn = document.getElementById('verifyBtn'), messageEl = document.getElementById('emailSentMessage');
+            if (isResend) { verifyBtn.disabled = true; verifyBtn.innerHTML = '<span class="loading"></span>Sending...'; }
+            try {
+                await emailjs.send("service_i2jqteg", "template_xrujd3c", { 
+                    to_email: userData.email, 
+                    to_name: userData.fullName, 
+                    otp: generatedOTP, 
+                    message: generatedOTP 
+                });
+                messageEl.innerHTML = `📧 Code sent to <strong>${userData.email}</strong>${isResend ? ' (resent)' : ''}`; 
+                messageEl.style.color = '#10b981';
+                startTimer(180);
+            } catch (e) { 
+                console.error(e);
+                messageEl.innerHTML = '❌ Failed to send email. Check console and EmailJS configuration.'; 
+                messageEl.style.color = '#ef4444'; 
+                generatedOTP = ''; 
+            }
+            finally { if (isResend) { verifyBtn.disabled = false; verifyBtn.innerHTML = 'Verify Email'; } }
+        }
+
+        function startTimer(s) { 
+            if (timerInterval) clearInterval(timerInterval); 
+            const d = document.getElementById('timerDisplay'); 
+            timerInterval = setInterval(() => { 
+                s--; 
+                if (s <= 0) { 
+                    clearInterval(timerInterval); 
+                    d.textContent = 'Expired'; 
+                    generatedOTP = ''; 
+                } else { 
+                    d.textContent = `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`; 
+                } 
+            }, 1000); 
+        }
+        
+        function verifyOTP() { 
+            const i = document.getElementById('otpInput').value.trim(), 
+                  e = document.getElementById('step2Error'); 
+            if (!generatedOTP) { e.textContent = 'Code expired.'; return; } 
+            if (new Date() > otpExpiry) { e.textContent = 'Code expired.'; return; } 
+            if (i !== generatedOTP) { e.textContent = 'Invalid code.'; return; } 
+            e.textContent = ''; 
+            if (timerInterval) clearInterval(timerInterval); 
+            
+            // Save user to localStorage
+            const storedUsers = JSON.parse(localStorage.getItem('tiko_users') || '[]');
+            if (!storedUsers.find(u => u.email === userData.email)) {
+                storedUsers.push({ ...userData });
+                localStorage.setItem('tiko_users', JSON.stringify(storedUsers));
+            }
+            
+            document.getElementById('step2').classList.remove('active'); 
+            document.getElementById('step3').classList.add('active'); 
+            document.getElementById('step2Indicator').classList.remove('active'); 
+            document.getElementById('step2Indicator').classList.add('completed'); 
+            document.getElementById('step3Indicator').classList.add('active'); 
+        }
+        
+        function goBackToStep1() { 
+            if (timerInterval) clearInterval(timerInterval); 
+            document.getElementById('step2').classList.remove('active'); 
+            document.getElementById('step1').classList.add('active'); 
+            document.getElementById('step2Indicator').classList.remove('active'); 
+            document.getElementById('step1Indicator').classList.add('active'); 
+            document.getElementById('step1Indicator').classList.remove('completed'); 
+        }
+        
+        function goBackToStep2() { 
+            document.getElementById('step3').classList.remove('active'); 
+            document.getElementById('step2').classList.add('active'); 
+            document.getElementById('step3Indicator').classList.remove('active'); 
+            document.getElementById('step2Indicator').classList.add('active'); 
+        }
+
+        // LOGIN FUNCTION
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            
+            if (!email || !password) {
+                errorEl.textContent = 'Please enter email and password.';
+                return;
+            }
+            
+            const storedUsers = JSON.parse(localStorage.getItem('tiko_users') || '[]');
+            const user = storedUsers.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                errorEl.textContent = '';
+                sessionStorage.setItem('tiko_verified', 'true');
+                sessionStorage.setItem('tiko_user', JSON.stringify(user));
+                window.location.href = 'store.html';
+            } else {
+                errorEl.textContent = 'Invalid email or password. Please create an account first.';
+            }
+        }
+
+        document.getElementById('otpInput')?.addEventListener('input', function(e) { 
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); 
+        });
+    </script>
+</body>
+</html>
